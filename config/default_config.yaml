@@ -1,0 +1,212 @@
+# PDF Translation System Configuration
+
+# Storage configuration
+storage:
+  database_path: data/metrics.db
+  jobs_dir: data/jobs
+  output_dir: data/output
+  images_dir: data/images
+  cache_dir: data/cache
+  cache_enabled: true
+  cache_ttl_hours: 24
+
+# Extraction configuration
+extraction:
+  # Layout detection method
+  # Options: layoutlmv3, detectron2, yolov8, pymupdf_fallback
+  layout_model: pymupdf_fallback  # Start with PyMuPDF, can upgrade to LayoutLM later
+
+  # LayoutLMv3 configuration (if using)
+  layoutlmv3:
+    model_name: microsoft/layoutlmv3-base
+    confidence_threshold: 0.7
+
+  # Detectron2 configuration (if using)
+  detectron2:
+    config: COCO-InstanceSegmentation/mask_rcnn_R_50_FPN_3x.yaml
+    weights: path/to/document_layout_weights.pth
+    confidence_threshold: 0.7
+
+  # Scope exclusions
+  skip_image_text: true  # Do NOT translate text embedded in images (no OCR scope)
+  skip_regions: [IMAGE, FIGURE]
+  table_detection: true
+  min_text_height: 6  # Ignore text smaller than 6pt
+  multi_column_threshold: 0.3  # x-gap > 30% of page width = multi-column
+
+  # PyMuPDF settings
+  pymupdf:
+    flags: 0  # Text extraction flags
+    clip_bbox: null  # Optional clipping
+
+# Translation configuration
+translation:
+  provider: openai
+
+  # OpenAI settings
+  openai:
+    model: gpt-4o
+    api_key_env: OPENAI_API_KEY
+    temperature: 0.3
+    max_tokens: 2000
+    timeout: 60
+    retry_attempts: 3
+    retry_delay: 2
+
+  # Batch processing
+  batch_size: 10  # Translate 10 blocks in parallel
+  context_chars: 200  # Characters of context before/after
+
+  # Length constraints
+  length_constraints:
+    enabled: true
+    base_multiplier: 1.0  # Allow 100% of original length
+    min_multiplier: 0.8   # Minimum 80%
+    max_multiplier: 1.2   # Maximum 120%
+    use_language_expansion_ratios: true  # Adjust based on target language
+
+  # Configuration file paths
+  glossary_path: config/glossary.yaml
+  language_config_path: config/languages.yaml
+  prompts_path: config/prompts.yaml
+
+# Reconstruction configuration
+reconstruction:
+  # Template-based approach
+  use_original_as_template: true  # Use input PDF as base
+  method: overlay  # overlay, replace, or rebuild
+
+  # Shrinking limits
+  shrinking:
+    minimum_font_size: 8  # Don't go below 8pt font
+    maximum_shrinking_percentage: 30  # Warn if > 30%
+    acceptable_shrinking_percentage: 15  # Target
+    warning_threshold: 20  # Flag for review if > 20%
+
+  # Font scaling
+  font_scaling:
+    enabled: true
+    min_scale_factor: 0.75  # Don't scale below 75%
+    prefer_shrinking: true  # Try to shrink font before adjusting layout
+
+  # Spacing adjustment
+  spacing_adjustment:
+    enabled: true
+    line_spacing_multiplier: 1.0
+    character_spacing_multiplier: 0.98  # Slightly tighter
+
+  fallback_font: Arial  # If original font unavailable
+
+  # PyMuPDF PDF generation
+  pymupdf:
+    compress_images: true
+    image_quality: 90
+
+# Evaluation configuration
+evaluation:
+  # Visual similarity
+  visual:
+    dpi: 150  # Resolution for PDF->image conversion
+    ssim_window_size: 7
+    comparison_mode: page_by_page
+
+  # Structural evaluation
+  structural:
+    bbox_tolerance: 5  # Pixels tolerance for alignment
+    spacing_tolerance: 0.1  # 10% deviation allowed
+
+  # Text fit evaluation
+  text:
+    overflow_threshold: 1.05  # >5% over bbox = overflow
+    underflow_threshold: 0.85  # <85% of bbox = underflow
+
+  # Table evaluation
+  table:
+    cell_alignment_tolerance: 3  # Pixels
+    structure_check_enabled: true
+
+  # Scoring weights (must sum to ~1.0)
+  scoring_weights:
+    ssim: 0.25
+    readability: 0.20  # Primary concern: font readability
+    shrinking: 0.15    # Minimize font shrinking
+    table: 0.12
+    overflow: 0.10
+    bbox_coverage: 0.08
+    spacing: 0.07
+    expansion_accuracy: 0.03
+
+# Feedback loop configuration
+feedback:
+  enabled: true
+  max_iterations: 3
+  quality_threshold: 0.96  # Stop if score >= 0.96
+
+  # Shrinking-based strategies
+  strategies:
+    - name: excessive_shrinking
+      trigger:
+        metric: avg_shrinking_pct
+        condition: gt
+        value: 20
+      actions:
+        - type: prompt
+          modification: add_constraint
+          value: level_3_aggressive
+        - type: config
+          path: translation.length_constraints.base_multiplier
+          adjustment: multiply
+          value: 0.9
+
+    - name: critical_readability
+      trigger:
+        metric: blocks_below_8pt
+        condition: gt
+        value: 0
+      actions:
+        - type: prompt
+          modification: add_constraint
+          value: level_4_critical
+        - type: config
+          path: translation.length_constraints.base_multiplier
+          adjustment: multiply
+          value: 0.85
+        - type: flag
+          value: manual_review
+
+    - name: good_fit
+      trigger:
+        metric: avg_shrinking_pct
+        condition: lt
+        value: 10
+      actions:
+        - type: prompt
+          modification: add_constraint
+          value: level_1_minor
+        - type: config
+          path: translation.length_constraints.base_multiplier
+          adjustment: multiply
+          value: 1.05
+
+    - name: table_issues
+      trigger:
+        metric: table_alignment_score
+        condition: lt
+        value: 0.8
+      actions:
+        - type: config
+          path: translation.chunking_strategy
+          value: cell_by_cell
+
+# Async/performance configuration
+async:
+  enabled: true
+  max_concurrent_translations: 10
+  max_concurrent_evaluations: 2
+
+# Logging configuration
+logging:
+  level: INFO
+  format: '%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+  file: data/logs/translation.log
+  console: true

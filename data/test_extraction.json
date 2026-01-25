@@ -1,0 +1,31 @@
+{
+  "id": "754f7351-31e5-47ef-b449-19dff4a88e6e",
+  "file_path": "pdf/PDF 1 - JARDIANCE\u00ae-empagliflozin-Clinical-Dosing-Information.pdf",
+  "pages": [
+    {
+      "page_num": 0,
+      "width": 1920.0,
+      "height": 6555.0,
+      "text_blocks": [],
+      "tables": [],
+      "images": [
+        {
+          "bbox": {
+            "x0": 0.0,
+            "y0": 0.0,
+            "x1": 1920.0,
+            "y1": 6555.0
+          },
+          "image_path": null
+        }
+      ],
+      "layout_type": "unknown"
+    }
+  ],
+  "metadata": {
+    "extractor": "pymupdf",
+    "page_count": 1
+  },
+  "language_source": "auto",
+  "language_target": ""
+}

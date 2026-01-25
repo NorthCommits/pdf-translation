@@ -1,0 +1,186 @@
+# Translation Prompt Templates
+
+# System prompts
+system_prompts:
+  base: |
+    You are a professional translator specializing in layout-preserving translations for technical, medical, and business documents.
+    Your translations must be accurate, natural, and fit within strict space constraints to preserve the original document layout.
+    You have deep expertise in both the source and target languages, including cultural nuances and domain-specific terminology.
+
+# User prompts
+user_prompts:
+  base_translation: |
+    Translate the following {source_lang} text to {target_lang}.
+
+    Context before: "{context_before}"
+
+    TEXT TO TRANSLATE:
+    {source_text}
+
+    Context after: "{context_after}"
+
+    Requirements:
+    - Maintain the original meaning, tone, and style
+    - Keep translation between {min_chars} and {max_chars} characters
+    - Original text length: {original_chars} characters
+    - Use these term translations: {glossary_terms}
+    {dynamic_constraints}
+
+    Provide ONLY the translated text, no explanations or notes.
+
+# Dynamic constraint templates (added based on feedback)
+constraint_templates:
+  # Shrinking-level constraints
+  level_1_minor: |
+
+    GUIDANCE:
+    Translate naturally. Conciseness is appreciated but not critical.
+
+  level_2_moderate: |
+
+    CONCISENESS REQUIRED:
+    Be concise. Use shorter synonyms where possible without losing meaning.
+    Avoid redundancy and unnecessary words.
+
+  level_3_aggressive: |
+
+    CRITICAL CONCISENESS:
+    Be extremely concise. Use abbreviations where standard, choose shortest synonyms,
+    eliminate all redundancy. Every word counts. The translation must fit in limited space.
+
+  level_4_critical: |
+
+    MAXIMUM BREVITY REQUIRED:
+    Use the shortest possible phrasing. Standard abbreviations are encouraged.
+    Use bullet points if needed. Text MUST fit in very limited space.
+    Prioritize key information - omit optional details if necessary.
+
+  # Length-specific constraints
+  strict_length: |
+
+    CRITICAL LENGTH CONSTRAINT:
+    Your translation MUST NOT exceed {max_chars} characters.
+    If needed, use standard abbreviations or more concise phrasing.
+    Current target: {target_chars} characters (original: {original_chars})
+
+  # Table mode
+  table_mode: |
+
+    TABLE CELL FORMATTING:
+    This text is from a table cell. You MUST:
+    - Preserve all line breaks exactly as shown
+    - Keep bullet points and numbering unchanged
+    - Do NOT expand abbreviations
+    - Maintain parallel structure if present
+    - Keep formatting compact to fit in cell
+
+  # Natural expansion (when too much shrinking)
+  natural_expansion: |
+
+    EXPANSION GUIDANCE:
+    Previous translation was too short ({previous_chars} chars vs available {available_chars}).
+    Use more natural, complete phrasing while staying under {max_chars} characters.
+    Aim for clarity and naturalness over extreme brevity.
+
+  # Glossary emphasis
+  glossary_terms: |
+
+    TERMINOLOGY:
+    Use these exact translations when these terms appear:
+    {glossary_items}
+
+# Few-shot example template
+few_shot_template: |
+
+  EXAMPLES OF GOOD TRANSLATIONS:
+  {examples}
+
+# Language-specific prompt additions
+language_specific:
+  es:  # Spanish
+    addition: |
+      Spanish note: Use concise verb forms. Prefer "está" over "se encuentra",
+      "puede" over "tiene la capacidad de", etc.
+
+  de:  # German
+    addition: |
+      German note: Break long compound words when appropriate for better fit.
+      Use common abbreviations: z.B., ca., bzw., usw.
+
+  fr:  # French
+    addition: |
+      French note: Use contractions where possible. Prefer shorter synonyms
+      while maintaining formality level.
+
+  ja:  # Japanese
+    addition: |
+      Japanese note: Be aware that characters are wider. Prefer kanji over
+      hiragana where appropriate for compactness.
+
+  zh:  # Chinese
+    addition: |
+      Chinese note: Chinese is very compact in character count but characters
+      are wide. Visual width matters more than character count.
+
+# Context types
+context_templates:
+  heading: |
+    Context: This is a heading or title. Keep it concise and impactful.
+
+  paragraph: |
+    Context: This is body text. Maintain natural flow and readability.
+
+  caption: |
+    Context: This is an image or figure caption. Be descriptive but brief.
+
+  footnote: |
+    Context: This is a footnote. Can use abbreviations and compact phrasing.
+
+  list_item: |
+    Context: This is a list item. Maintain parallel structure with other items.
+
+# Medical/technical domain prompts
+domain_prompts:
+  medical: |
+
+    MEDICAL DOMAIN:
+    This is medical content. Maintain precise medical terminology.
+    Patient safety is critical - accuracy over brevity when in doubt.
+
+  legal: |
+
+    LEGAL DOMAIN:
+    This is legal content. Precision is paramount. Maintain exact meaning.
+    Do not simplify or paraphrase legal terms.
+
+  technical: |
+
+    TECHNICAL DOMAIN:
+    This is technical content. Maintain technical accuracy and standard
+    terminology. Use industry-standard abbreviations.
+
+  business: |
+
+    BUSINESS DOMAIN:
+    This is business content. Maintain professional tone. Common business
+    abbreviations are acceptable (ROI, KPI, etc.).
+
+# Error handling prompts
+error_prompts:
+  too_long: |
+
+    WARNING: Your previous translation was too long.
+    Reduce length by at least {reduction_needed} characters.
+    Use abbreviations and more concise phrasing.
+
+  too_short: |
+
+    WARNING: Your previous translation was too short.
+    Expand to use more of the available space for better readability.
+    Aim for {target_chars} characters.
+
+  overflow_detected: |
+
+    CRITICAL: Text overflow detected in previous iteration.
+    This translation must be significantly shorter.
+    Maximum {max_chars} characters - no exceptions.

@@ -1,0 +1,113 @@
+# Language Expansion Ratios and Conciseness Settings
+
+# Language expansion ratios (target/source length ratio)
+# Format: source_target: ratio
+# Ratio > 1.0 means target is longer (expansion)
+# Ratio < 1.0 means target is shorter (contraction)
+
+expansion_ratios:
+  # English to Romance languages (expansion)
+  en_es: 1.25   # English to Spanish: 25% longer
+  en_fr: 1.18   # English to French: 18% longer
+  en_it: 1.15   # English to Italian: 15% longer
+  en_pt: 1.18   # English to Portuguese: 18% longer
+  en_ro: 1.20   # English to Romanian: 20% longer
+
+  # English to Germanic languages (moderate expansion)
+  en_de: 1.20   # English to German: 20% longer
+  en_nl: 1.10   # English to Dutch: 10% longer
+  en_sv: 1.05   # English to Swedish: 5% longer
+  en_no: 1.05   # English to Norwegian: 5% longer
+  en_da: 1.05   # English to Danish: 5% longer
+
+  # English to Slavic languages (expansion)
+  en_ru: 1.15   # English to Russian: 15% longer
+  en_pl: 1.20   # English to Polish: 20% longer
+  en_cs: 1.18   # English to Czech: 18% longer
+  en_uk: 1.15   # English to Ukrainian: 15% longer
+
+  # English to Asian languages (contraction in character count)
+  en_ja: 0.90   # English to Japanese: 10% shorter (characters)
+  en_zh: 0.65   # English to Chinese: 35% shorter (characters)
+  en_ko: 0.95   # English to Korean: 5% shorter
+  en_th: 1.10   # English to Thai: 10% longer
+  en_vi: 1.10   # English to Vietnamese: 10% longer
+
+  # English to other languages
+  en_ar: 1.15   # English to Arabic: 15% longer
+  en_he: 1.10   # English to Hebrew: 10% longer
+  en_tr: 1.20   # English to Turkish: 20% longer
+  en_el: 1.25   # English to Greek: 25% longer
+  en_hi: 1.15   # English to Hindi: 15% longer
+
+  # Add reverse mappings as needed
+  es_en: 0.80   # Spanish to English: 20% shorter
+  fr_en: 0.85   # French to English: 15% shorter
+  de_en: 0.83   # German to English: 17% shorter
+  ja_en: 1.11   # Japanese to English: 11% longer
+  zh_en: 1.54   # Chinese to English: 54% longer
+
+# Conciseness prompts based on expansion level
+conciseness_levels:
+  minor:        # 0-15% expansion expected
+    prompt: "Translate naturally. Conciseness is appreciated but not critical."
+    length_multiplier_adjustment: 1.0
+    description: "Natural translation with slight awareness of space"
+
+  moderate:     # 15-25% expansion expected
+    prompt: "Be concise. Use shorter synonyms where possible without losing meaning. Avoid redundancy."
+    length_multiplier_adjustment: 0.95
+    description: "Concise translation for moderate expansion languages"
+
+  aggressive:   # 25-35% expansion expected or high shrinking detected
+    prompt: "CRITICAL: Be extremely concise. Use abbreviations where standard, choose shortest synonyms, eliminate all redundancy. Every word counts."
+    length_multiplier_adjustment: 0.85
+    description: "Very concise for high-expansion languages"
+
+  critical:     # >35% expansion or emergency (blocks below 8pt)
+    prompt: "MAXIMUM BREVITY REQUIRED. Use shortest possible phrasing, standard abbreviations, bullet points if needed. Text MUST fit in limited space. Prioritize key information."
+    length_multiplier_adjustment: 0.75
+    description: "Ultra-concise for critical space constraints"
+
+# Language-specific translation guidelines
+language_guidelines:
+  es:  # Spanish
+    notes: "Spanish tends to be verbose. Use shorter verb forms where possible."
+    common_abbreviations: ["aprox.", "etc.", "p.ej.", "vs."]
+
+  de:  # German
+    notes: "German compound words can be long. Break them when appropriate."
+    common_abbreviations: ["z.B.", "ca.", "bzw.", "usw."]
+
+  fr:  # French
+    notes: "French articles and prepositions add length. Use contractions."
+    common_abbreviations: ["env.", "p. ex.", "etc."]
+
+  ja:  # Japanese
+    notes: "Japanese characters are wider. Consider glyph width, not just character count."
+    common_abbreviations: []
+
+  zh:  # Chinese
+    notes: "Chinese is very compact. Character count is deceiving - check visual width."
+    common_abbreviations: []
+
+# Expansion category mapping
+expansion_categories:
+  low: [0, 0.15]        # 0-15% expansion
+  medium: [0.15, 0.25]  # 15-25% expansion
+  high: [0.25, 0.35]    # 25-35% expansion
+  critical: [0.35, 1.0] # >35% expansion
+
+# Auto-detect conciseness level based on expansion ratio
+auto_conciseness:
+  enabled: true
+  # Map expansion ratio to conciseness level
+  thresholds:
+    - max_ratio: 1.15
+      level: minor
+    - max_ratio: 1.25
+      level: moderate
+    - max_ratio: 1.35
+      level: aggressive
+    - max_ratio: 9.99  # Catch-all
+      level: critical

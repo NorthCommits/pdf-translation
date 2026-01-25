@@ -1,0 +1,36 @@
+# Glossary for Terminology Consistency
+
+# Format:
+# source_term: target_translation
+
+# Example Medical/Pharmaceutical terms:
+# efficacy: eficacia
+# adverse event: evento adverso
+# clinical trial: ensayo clínico
+
+# Add your domain-specific terminology here
+terms: {}
+
+# Language-specific glossaries
+glossaries:
+  en_es:
+    # English to Spanish medical terms
+    patient: paciente
+    treatment: tratamiento
+    dosage: dosificación
+
+  en_de:
+    # English to German
+    patient: Patient
+    treatment: Behandlung
+
+  en_fr:
+    # English to French
+    patient: patient
+    treatment: traitement
+
+# Auto-populate from previous translations
+auto_learn:
+  enabled: true
+  min_confidence: 0.9
+  max_entries: 1000
